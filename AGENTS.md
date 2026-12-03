@@ -2,6 +2,20 @@
 
 > 给 AI 代理与新加入者的操作约定。**动手之前先读完本文件,以及它指向的文档。**
 
+## 零、红线速查
+
+> 最容易被漏掉的硬规则:动手前逐条对照,提交前再对一遍。细则见后文各节,与后文冲突时以后文为准。
+
+1. **提交信息与 PR 描述不附加 AI 工具署名**:不加 `Co-Authored-By: Claude …`,也不加 `🤖 Generated with Claude Code` 之类的行。
+2. **改了行为、接口、配置项、命令行、构建流程或版本纪律,必须同时在 velashell-docs 提 PR**(`zh/` 与 `en/` 一起改,两个 PR 正文互相引用);`zh|en/templates/dev-guide.md` 是面向插件作者的主文档,改了模板的结构、参数或生成结果就要改它。
+3. **新增模板要改两份清单**:`scripts/Invoke-Smoke.ps1` 的模板循环(否则冒烟根本不走它)与 `scripts/Set-Version.ps1` 的 `template.json` 落点。
+4. **两个版本号别混**:`VelaTemplatesVersion` 是模板包自己的版本;`VelaBuildPackageVersion` 是生成的工程引用哪一版 `VelaShell.PluginSdk.Build`。不抬后者是正常的,不是遗漏。
+5. **`VelaBuildPackageVersion` 的落点有七处,其中两处在 velashell-docs**,一律由 `Set-Version.ps1` 写,不要手改;漏改 `template.json` 会被构建期的 `VELA1004` 拦下。
+6. **模板包是纯内容包,`dotnet pack` 成功几乎说明不了什么**:改完必须跑 `scripts/Invoke-Smoke.ps1`(装包、生成、构建、出 `.vpx`,自带测试工程也跑)。
+7. **`local-packages/` 只是占位目录**(现在没有任何构建或脚本读它),不要往里放 `.nupkg`;也不要把 `sdkVersion` 默认值指到不存在的 Build 版本。
+8. **本仓库不引用 velashell-plugin-sdk 与 velashell-plugin-cli 的任何东西**,三者各有各的版本号。
+9. **`dev` 上没有未合并的 PR 时,一律直接在 `dev` 提交,并从 `dev` 创建 PR 合并到 `main`**,不要为此另开 `feat/xxx` / `fix/xxx` 分支;PR 描述写明主要改动,以及是否涉及文档(涉及则附文档链接)。
+
 ## 一、开工前必读:velashell-docs
 
 VelaShell 生态的**全部文档**集中在一个仓库:
@@ -94,3 +108,4 @@ pwsh scripts/Invoke-Smoke.ps1 -Feed ./artifacts/nuget -Version <版本> -BuildPa
 ### 提交约束
 
 - **所有提交信息与 PR 描述都不要附加 Claude Code 等 AI 工具的作者信息** —— 不加 `Co-Authored-By: Claude …` 行,也不加 `🤖 Generated with Claude Code` 之类的署名。VelaShell 下所有仓库一致适用。
+- **`dev` 分支上没有未合并的 PR 时,提交与建 PR 都走 `dev`**:直接在 `dev` 上提交,再从 `dev` 创建 PR 合并到 `main`,无需另开分支来合并。只有 `dev` 上已经有未合并的 PR、需要并行处理另一件独立的事时,才按 `feat/xxx` / `fix/xxx` 另开分支(`xxx` 为简短英文描述,不许用中文)。
